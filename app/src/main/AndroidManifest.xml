@@ -1,0 +1,18 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-feature android:name="android.hardware.vr.headtracking" android:version="1" android:required="true"/>
+  <uses-feature android:name="oculus.software.overlay_keyboard" android:required="false"/>
+  <application android:label="PeerTubeVR" android:allowBackup="false" android:networkSecurityConfig="@xml/network">
+    <meta-data android:name="com.oculus.supportedDevices" android:value="quest3|quest3s"/>
+    <uses-native-library android:name="libossdk.oculus.so" android:required="false"/>
+    <activity android:name=".Viewer" android:launchMode="singleTask" android:exported="true"
+       android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+       android:configChanges="screenSize|screenLayout|orientation|keyboardHidden|keyboard|navigation|uiMode">
+       <intent-filter>
+         <action android:name="android.intent.action.MAIN"/>
+         <category android:name="android.intent.category.LAUNCHER"/>
+         <category android:name="com.oculus.intent.category.VR"/>
+       </intent-filter>
+    </activity>
+  </application>
+</manifest>

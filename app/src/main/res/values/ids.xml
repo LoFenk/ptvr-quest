@@ -1,0 +1,6 @@
+<resources>
+ <item type="id" name="menu"/>
+ <item type="id" name="sphere"/>
+ <item type="id" name="hemi"/>
+ <item type="id" name="stereo"/>
+</resources>

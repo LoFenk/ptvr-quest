@@ -1,0 +1,9 @@
+/.gradle/
+/.idea/
+/.kotlin/
+/build/
+/app/build/
+/app/src/main/jniLibs/
+local.properties
+*.jks
+.DS_Store
