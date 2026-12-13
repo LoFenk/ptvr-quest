@@ -106,9 +106,13 @@ class Viewer : AppSystemActivity() {
             },
             settingsCreator = {
                 MediaPanelSettings(
-                    shape = if (hemisphere) Equirect180ShapeOptions(radius = 60f)
-                            else Equirect360ShapeOptions(radius = 60f),
-                    display = PixelDisplayOptions(width = 3840, height = 1920),
+                    shape = when {
+                        id == R.id.flat -> QuadShapeOptions(width = 2.4f, height = 1.35f)
+                        hemisphere -> Equirect180ShapeOptions(radius = 60f)
+                        else -> Equirect360ShapeOptions(radius = 60f)
+                    },
+                    display = if (id == R.id.flat) PixelDisplayOptions(width = 1920, height = 1080)
+                              else PixelDisplayOptions(width = 3840, height = 1920),
                     rendering = MediaPanelRenderOptions(
                         stereoMode = if (stereo) StereoMode.LeftRight else StereoMode.None,
                         zIndex = -1
@@ -118,7 +122,7 @@ class Viewer : AppSystemActivity() {
         )
 
     override fun registerPanels(): List<PanelRegistration> = listOf(
-        surface(R.id.sphere, false), surface(R.id.hemi, true), surface(R.id.stereo, true, true),
+        surface(R.id.flat, false), surface(R.id.sphere, false), surface(R.id.hemi, true), surface(R.id.stereo, true, true),
         LayoutXMLPanelRegistration(R.id.menu, layoutIdCreator = { R.layout.menu },
             settingsCreator = {
                 UIPanelSettings(shape = QuadShapeOptions(width = 1.8f, height = 1.14f),
@@ -183,7 +187,8 @@ class Viewer : AppSystemActivity() {
                         list.addView(Button(view.context).apply {
                             isAllCaps = false
                             val owner = row.getString("nickname") + " · " + row.getString("publisher").takeLast(8)
-                            text = "${row.getInt("projection")}°  ${row.getString("layout")}    ${row.getString("title")}   /   $owner\n" +
+                            val format = if (row.getInt("projection") == 0) "2D" else "${row.getInt("projection")}°  ${row.getString("layout")}"
+                            text = "$format    ${row.getString("title")}   /   $owner\n" +
                                 row.getString("description") + "  " + row.getJSONArray("tags").join(" ")
                             isEnabled = row.optInt("segments") >= 3
                             if (!isEnabled) text = "Buffering…   $text"
@@ -208,12 +213,16 @@ class Viewer : AppSystemActivity() {
         send(JSONObject().put("op","watch").put("id",id).put("max",1_000_000_000)) { info ->
             if (request != generation || !active) return@send
             val panel = when {
+                info.getInt("projection") == 0 -> R.id.flat
                 info.getInt("projection") == 360 -> R.id.sphere
                 info.getString("layout") == "sbs-lr" -> R.id.stereo
                 else -> R.id.hemi
             }
             selected = panel
-            if (!panels.containsKey(panel)) panels[panel] = Entity.create(Panel(panel), Transform(), Visible(true))
+            if (!panels.containsKey(panel)) {
+                val pose = if (panel == R.id.flat) Transform(Pose(Vector3(0f, 1.45f, 2.0f))) else Transform()
+                panels[panel] = Entity.create(Panel(panel), pose, Visible(true))
+            }
             panels[panel]?.setComponent(Visible(true))
             menu?.setComponent(Visible(false))
             player?.release()

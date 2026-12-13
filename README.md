@@ -4,7 +4,7 @@ Developer APK for Meta Quest 3 and 3S, ARM64, Android API 34 or newer. This view
 
 ## Build
 
-Keep the [Rust node](../ptvr-node/README.md) in the adjacent `ptvr-node` directory. Use JDK 17, Android SDK 36, NDK 27.1.12297006, Rust stable and an installed `aarch64-linux-android` target. Set `ANDROID_HOME`. The native build script supports macOS and Linux.
+Keep the [Rust node](https://github.com/LoFenk/ptvr-node) in the adjacent `ptvr-node` directory. Use JDK 17, Android SDK 36, NDK 27.1.12297006, Rust stable and an installed `aarch64-linux-android` target. Set `ANDROID_HOME`. The native build script supports macOS and Linux.
 
 ~~~sh
 rustup target add aarch64-linux-android
@@ -17,12 +17,12 @@ Rerun `native.sh` after Rust changes. It builds the JNI library and stages it in
 
 ## Expected headset workflow
 
-1. On a trusted LAN start a desktop network node with trial credit enabled and publish a 360° test pattern. Wait for at least three fragments.
+1. On a trusted LAN start a desktop network node with trial credit enabled and publish a 360° test pattern, or choose **Set up LAN webcam** and start a public 2D feed. Wait for at least three fragments.
 2. With an authorized development headset, install the debug APK using the normal development tools. For example, run `adb install -r app/build/outputs/apk/debug/app-debug.apk` with the intended headset selected. The local build has not been installed or exercised on hardware.
 3. Open PeerTubeVR. The app starts its own identity and LAN discovery. If multicast discovery fails, enter the publisher's reachable address in the peer field. Search by title, description, tag or nickname.
-4. Select a ready broadcast to authorize up to 1 GB of test credit. Media3 reads loopback HLS and sends decoded frames to the selected equirectangular surface. Back or B should return to the list. The app requests playback shutdown on pause.
+4. Select a ready broadcast to authorize up to 1 GB of test credit. Media3 reads loopback HLS and sends decoded frames to a 16:9 virtual screen for 2D or the selected panoramic surface for VR. Back or B should return to the list. The app requests playback shutdown on pause.
 5. For earned credit, connect the PC relay to both the publisher and the headset. Compare the headset's full ID with **Network → Send earnings to another device** on the PC. Choose that ID, the original publisher and the lifetime total. After allocation the headset can use the publisher independently.
 
 ## Hardware validation still required
 
-Check controller text entry, multicast discovery, stereo orientation using distinct left and right test images, horizon and recentering, decoder capacity, audio sync, thermal behavior, networking after suspend and reliable stop. The synthetic stereo pattern duplicates one eye. It validates transport and layout selection only. The viewer has no broadcast control or background relay UI. The Android network policy permits cleartext HTTP only on loopback. Peer discovery listens on all IPv4 interfaces. Use test media and trusted peers.
+Check controller text entry, multicast discovery, 2D screen position and aspect ratio, stereo orientation using distinct left and right test images, horizon and recentering, decoder capacity, audio sync, thermal behavior, networking after suspend and reliable stop. The synthetic stereo pattern duplicates one eye. It validates transport and layout selection only. The viewer has no broadcast control or background relay UI. The Android network policy permits cleartext HTTP only on loopback. Peer discovery listens on all IPv4 interfaces. Use test media and trusted peers.

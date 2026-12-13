@@ -3,4 +3,5 @@
  <item type="id" name="sphere"/>
  <item type="id" name="hemi"/>
  <item type="id" name="stereo"/>
+ <item type="id" name="flat"/>
 </resources>
