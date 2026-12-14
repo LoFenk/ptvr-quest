@@ -165,18 +165,20 @@ class Viewer : AppSystemActivity() {
             val result = runCatching {
                 val stats = call(JSONObject().put("op", "status"))
                 val rows = call(JSONObject().put("op", "search").put("q", q)).getJSONArray("streams")
-                Triple(stats.getJSONArray("peers").length(), rows, stats.getString("wallet"))
+                stats to rows
             }
             handler.post {
                 busy = false
                 val view = root ?: return@post
                 if (selected != null || !active || q != selection) return@post
-                result.fold({ (count, rows, wallet) ->
-                    view.findViewById<TextView>(R.id.wallet).text = "This headset    $wallet"
-                    status("$count peers   ·   ${rows.length()} broadcasts   ·   Select to spend up to 1 GB of test credit")
+                result.fold({ (stats, rows) ->
+                    val count = stats.getJSONArray("peers").length()
+                    val credit = stats.getLong("credit_bytes") / 1_000_000_000.0
+                    view.findViewById<TextView>(R.id.wallet).text = getString(R.string.headset, stats.getString("wallet"))
+                    status(getString(R.string.live_status, count, rows.length(), credit))
                     val signature = (0 until rows.length()).map {
                         val item = rows.getJSONObject(it)
-                        item.optString("id") + (item.optInt("segments") >= 3)
+                        item.optString("id") + (item.optInt("segments") >= 3) + item.optBoolean("lan")
                     }.joinToString()
                     if (lastList == signature && signature.isNotEmpty()) return@post
                     lastList = signature
@@ -187,12 +189,20 @@ class Viewer : AppSystemActivity() {
                         list.addView(Button(view.context).apply {
                             isAllCaps = false
                             val owner = row.getString("nickname") + " · " + row.getString("publisher").takeLast(8)
-                            val format = if (row.getInt("projection") == 0) "2D" else "${row.getInt("projection")}°  ${row.getString("layout")}"
-                            text = "$format    ${row.getString("title")}   /   $owner\n" +
-                                row.getString("description") + "  " + row.getJSONArray("tags").join(" ")
+                            val projection = row.getInt("projection")
+                            val format = if (projection == 0) "2D"
+                                else context.getString(R.string.video_format, projection, row.getString("layout"))
                             isEnabled = row.optInt("segments") >= 3
-                            if (!isEnabled) text = "Buffering…   $text"
-                            setOnClickListener { watch(row.getString("id")) }
+                            val local = row.optBoolean("lan")
+                            val state = when {
+                                !isEnabled -> R.string.buffering
+                                local -> R.string.lan
+                                else -> R.string.internet
+                            }
+                            text = context.getString(R.string.stream_row, context.getString(state),
+                                format, row.getString("title"), owner, row.getString("description"),
+                                row.getJSONArray("tags").join(" "))
+                            setOnClickListener { watch(row.getString("id"), local) }
                         })
                     }
                 }) { status("Node starting or unavailable. Retrying…") }
@@ -207,10 +217,10 @@ class Viewer : AppSystemActivity() {
         ready = true
     }
 
-    private fun watch(id: String) {
+    private fun watch(id: String, local: Boolean) {
         if (!active || selected != null) return
         val request = ++generation
-        send(JSONObject().put("op","watch").put("id",id).put("max",1_000_000_000)) { info ->
+        send(JSONObject().put("op","watch").put("id",id).put("max", if (local) 0 else 1_000_000_000)) { info ->
             if (request != generation || !active) return@send
             val panel = when {
                 info.getInt("projection") == 0 -> R.id.flat
