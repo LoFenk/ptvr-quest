@@ -1,4 +1,4 @@
-# PeerTubeVR for Quest
+# Pepper Tube VR for Quest
 
 Developer APK for Meta Quest 3 and 3S, ARM64, Android API 34 or newer. This viewer runs the Rust node inside its own process. A desktop is only needed to publish or relay a feed. It does not have to proxy headset playback.
 
@@ -19,7 +19,7 @@ Rerun `native.sh` after Rust changes. It builds the JNI library and stages it in
 
 1. On a trusted LAN, open **Broadcast** in the current desktop app and publish a panorama test pattern or a camera feed. Wait for at least three fragments.
 2. With an authorized development headset, install the debug APK using the normal development tools. For example, run `adb install -r app/build/outputs/apk/debug/app-debug.apk` with the intended headset selected. The local build has not been installed or exercised on hardware.
-3. Open PeerTubeVR. The app starts its own identity and LAN discovery. If multicast discovery fails, use **Network → Connect manually** on the desktop to copy the publisher’s reachable address and enter it in the headset’s address field. Search by title, description, tag or nickname.
+3. Open Pepper Tube VR. The app starts its own identity and LAN discovery. If multicast discovery fails, use **Network → Connect manually** on the desktop to copy the publisher’s reachable address and enter it in the headset’s address field. Search by title, description, tag or nickname.
 4. Select a ready broadcast. The headset shows its profile credit and labels LAN and internet routes. Selecting a LAN route requires free playback even if the route changes before the node receives the command. New profiles start with 1 GB and internet sessions can use up to 1 GB each. Media3 reads loopback HLS and sends decoded frames to a 16:9 virtual screen for 2D or the selected panoramic surface for VR. Back or B should return to the list. The app requests playback shutdown on pause.
 5. The headset keeps its identity and node database in app-private files. This build excludes them from cloud backup and device transfer. Removing app data can permanently lose this profile.
 

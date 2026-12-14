@@ -1,12 +1,12 @@
 <resources>
-    <string name="heading">"PeerTubeVR    /    Live"</string>
+    <string name="heading">"Pepper Tube VR    /    Live"</string>
     <string name="connecting">"Connecting to the swarm…"</string>
     <string name="peer_hint">"Paste a device address to connect manually"</string>
     <string name="connect">"Connect"</string>
     <string name="query_hint">"Find a title, host or tag"</string>
     <string name="search">"Search"</string>
     <string name="stop">"Stop video"</string>
-    <string name="app_name">"PeerTubeVR"</string>
+    <string name="app_name">"Pepper Tube VR"</string>
     <string name="headset">"This headset    %1$s"</string>
     <string name="lan">"Free LAN"</string>
     <string name="internet">"Internet"</string>
